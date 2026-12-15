@@ -787,7 +787,7 @@ function updateGoal(){
   const gEl = cells[goalLocked.y*cols + goalLocked.x];
   gEl.classList.toggle("lockgoal", !hasKey);
   gEl.innerHTML = hasKey ? "🚩" : LOCKED_GOAL_HTML;
-  
+
   cells[key.y*cols + key.x].textContent = hasKey ? "" : "🔑";
 }
 async function fallInHole(){
@@ -1163,3 +1163,40 @@ if (LEVEL_SETS[savedDifficulty]){
 
 renderDifficulty();
 restoreProgress();
+
+const btnHelp = document.createElement("button");
+btnHelp.id = "btnHelp";
+btnHelp.className = "act";
+btnHelp.textContent = "?";
+btnHelp.title = "Como jogar";
+document.body.appendChild(btnHelp);
+
+const helpOverlay = document.createElement("div");
+helpOverlay.id = "helpOverlay";
+helpOverlay.innerHTML = `
+  <div id="helpBox" role="dialog" aria-modal="true" aria-label="Guia do jogo">
+    <button id="helpClose" aria-label="Fechar guia">×</button>
+    <iframe id="helpFrame" title="Guia do jogo"></iframe>
+  </div>`;
+document.body.appendChild(helpOverlay);
+
+const helpFrame = helpOverlay.querySelector("#helpFrame");
+const helpClose = helpOverlay.querySelector("#helpClose");
+
+function openHelp(){
+  // carrega o guia só na primeira vez que abrir
+  if (!helpFrame.getAttribute("src")) helpFrame.src = "guia.html";
+  helpOverlay.classList.add("show");
+  helpClose.focus();
+}
+function closeHelp(){
+  helpOverlay.classList.remove("show");
+  btnHelp.focus();
+}
+
+btnHelp.onclick = openHelp;
+helpClose.onclick = closeHelp;
+helpOverlay.onclick = e => { if (e.target === helpOverlay) closeHelp(); };  // clique fora fecha
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && helpOverlay.classList.contains("show")) closeHelp();
+});

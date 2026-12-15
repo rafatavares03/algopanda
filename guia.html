@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia do jogo do panda</title>
+<style>
+:root{
+  --bg:#eef5e9; --ink:#1f3322; --panel:#fff; --muted:#5a7a60; --line:#e4f0e2;
+  --bamboo:#2e7d4f; --bamboo-dark:#1d5c38; --tipbg:#fff7d6; --tipline:#e3c95a;
+  --move:#9c5bb5; --turn:#8fa2e0; --loop:#57a84e; --if:#5b80a5; --iflogic:#ff3434;
+  --and:#8e5cd9; --or:#f0a020; --not:#e0575a; --cond:#4a90e2;
+  --shadow:0 2px 6px #0000001a;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#142018; --ink:#e3efe4; --panel:#1d2e22; --muted:#9bbfa2; --line:#2c4333;
+    --tipbg:#3a3418; --tipline:#8a7a2a; --shadow:0 2px 6px #0006;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#142018; --ink:#e3efe4; --panel:#1d2e22; --muted:#9bbfa2; --line:#2c4333;
+  --tipbg:#3a3418; --tipline:#8a7a2a; --shadow:0 2px 6px #0006;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;line-height:1.55}
+header{background:linear-gradient(180deg,var(--bamboo),var(--bamboo-dark));color:#fff;
+  padding:2rem 1.2rem 1.6rem;text-align:center}
+header h1{margin:0 0 .3rem;font-size:1.9rem}
+header p{margin:0 auto;max-width:34rem;opacity:.92}
+nav{position:sticky;top:0;z-index:10;background:var(--bamboo-dark);
+  display:flex;gap:.3rem;justify-content:center;flex-wrap:wrap;padding:.5rem}
+nav a{color:#fff;text-decoration:none;font-size:.85rem;font-weight:700;
+  padding:.3rem .7rem;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:#ffffff2e;outline:none}
+main{max-width:820px;margin:0 auto;padding:1rem 1rem 4rem}
+section{background:var(--panel);border-radius:14px;box-shadow:var(--shadow);
+  padding:1.2rem 1.3rem;margin:1rem 0}
+h2{margin:0 0 .6rem;font-size:1.3rem;color:var(--bamboo)}
+h3{margin:1.3rem 0 .4rem;font-size:1rem}
+p{margin:.4rem 0}
+ul,ol{padding-left:1.3rem;margin:.4rem 0}
+li{margin:.25rem 0}
+.tip{background:var(--tipbg);border:2px dashed var(--tipline);border-radius:12px;
+  padding:.55rem .9rem;margin:.8rem 0;font-size:.95rem}
+.warn{border-color:#e08a8a}
+
+/* mini blocos */
+.blk{display:inline-block;color:#fff;border-radius:7px;padding:.3rem .7rem;
+  font-size:.88rem;font-weight:700;box-shadow:0 2px 0 #00000033;margin:2px 0;white-space:nowrap}
+.blk .tag{background:#ffffffd9;color:#333;border-radius:5px;padding:0 .35rem;font-size:.8rem}
+.b-move{background:var(--move)}
+.b-turn{background:var(--turn);color:#22305e}
+.b-loop{background:var(--loop)}
+.b-if{background:var(--if)}
+.b-iflogic{background:var(--iflogic)}
+.b-cond{background:var(--cond)}
+.b-and{background:var(--and)}
+.b-or{background:var(--or);color:#2b2b2b}
+.b-not{background:var(--not)}
+
+.blocks{display:grid;gap:.6rem}
+.row{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:.8rem;align-items:start;
+  padding:.6rem 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:.3rem}}
+
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem}
+.legend div{background:var(--bg);border-radius:10px;padding:.6rem .8rem}
+.legend b{font-size:1.4rem;margin-right:.3rem}
+
+.example{background:var(--bg);border:2px dashed var(--line);border-radius:10px;padding:.7rem;margin:.6rem 0}
+.example .in{margin-left:1rem;border-left:5px solid #00000022;padding-left:.6rem}
+.example code{display:block}
+table{border-collapse:collapse;width:100%;font-size:.92rem;display:block;overflow-x:auto}
+th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:.85rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 1rem 2rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐼 Guia do jogo do panda</h1>
+  <p>Monte um algoritmo com blocos e leve o panda até a bandeira. Aqui você aprende o que cada bloco faz e como usá-los.</p>
+</header>
+
+<nav>
+  <a href="#objetivo">Objetivo</a>
+  <a href="#tela">A tela</a>
+  <a href="#montar">Montar</a>
+  <a href="#blocos">Blocos</a>
+  <a href="#mapa">Mapa</a>
+  <a href="#modos">Modos</a>
+  <a href="#dicas">Dicas</a>
+</nav>
+
+<main>
+
+<section id="objetivo">
+  <h2>Objetivo</h2>
+  <p>O panda 🐼 está parado no início do mapa e precisa chegar à bandeira 🚩. Ele não anda sozinho: você escreve a sequência de passos (o <b>algoritmo</b>) usando blocos, aperta <b>Executar</b> e o panda obedece, um bloco por vez.</p>
+  <p>Se o algoritmo estiver certo, o panda chega à bandeira e você avança para a próxima fase. Se errar, é só ajustar e tentar de novo.</p>
+</section>
+
+<section id="tela">
+  <h2>A tela do jogo</h2>
+  <ul>
+    <li><b>Dica da fase</b> (faixa amarela no topo): explica o que há de novo na fase.</li>
+    <li><b>Bolinhas numeradas</b>: uma por fase. A verde-clara indica fase concluída; a de borda amarela é a atual. Toque numa bolinha para ir para aquela fase.</li>
+    <li><b>Setas ‹ ›</b>: voltam ou avançam uma fase.</li>
+    <li><b>Paleta de blocos</b> (esquerda): os blocos disponíveis, separados em Movimentos, Repetições, Condições e Lógica. Cada fase libera só os blocos que ela precisa.</li>
+    <li><b>Área do algoritmo</b> (centro): onde seu programa fica montado.</li>
+    <li><b>Tabuleiro</b> (direita): o mapa com o panda. A setinha laranja sobre o panda mostra para onde ele está olhando.</li>
+    <li><b>Contador "Blocos: n / limite"</b>: cada fase tem um limite de blocos. Quando chega no limite, ele fica vermelho e não dá para adicionar mais.</li>
+    <li><b>Controle de velocidade</b> 🐢 → 🐇: deixa a execução mais lenta ou mais rápida.</li>
+  </ul>
+</section>
+
+<section id="montar">
+  <h2>Como montar o algoritmo</h2>
+  <ol>
+    <li><b>Toque num bloco da paleta</b> para adicioná-lo ao algoritmo. Ele entra no fim da lista.</li>
+    <li>Os blocos são executados <b>de cima para baixo</b>, na ordem em que aparecem.</li>
+    <li>Aperte <b>▶ Executar</b>. O bloco que está rodando fica com contorno amarelo.</li>
+    <li>Aperte <b>Parar</b> para interromper e <b>Limpar</b> para apagar tudo e recomeçar.</li>
+    <li>Para apagar um bloco só, toque no <b>×</b> no canto dele.</li>
+  </ol>
+
+  <h3>Escolhendo onde o bloco entra</h3>
+  <p>Alguns blocos (repetições e condições) têm um espaço "faça" dentro deles. Para escolher onde o próximo bloco vai entrar:</p>
+  <ul>
+    <li>A faixa tracejada <b>✛ novos blocos entram aqui</b>, em laranja, mostra o destino atual.</li>
+    <li>Toque numa faixa <b>✛ inserir aqui</b> para trocar o destino, por exemplo para colocar blocos dentro de um "repetir".</li>
+    <li>Ao adicionar um bloco com espaço "faça", o destino passa a ser o interior dele. Para voltar a colocar blocos fora, toque numa faixa ✛ da área principal.</li>
+  </ul>
+  <div class="tip">💡 Seu algoritmo é salvo sozinho no navegador. Ao voltar numa fase já resolvida, a sua solução aparece de novo.</div>
+</section>
+
+<section id="blocos">
+  <h2>Os blocos</h2>
+
+  <h3>Movimentos</h3>
+  <div class="blocks">
+    <div class="row">
+      <div><span class="blk b-move">avançar</span></div>
+      <div>Anda uma casa para a frente, na direção em que o panda está olhando. Se a casa for parede, ele bate e a execução termina.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-turn">vire à <span class="tag">esquerda ↺</span></span><br><span class="blk b-turn">vire à <span class="tag">direita ↻</span></span></div>
+      <div>Gira o panda 90° no lugar, sem sair da casa. É assim que você faz curvas: vire e depois avance.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-loop">pular ⤴</span></div>
+      <div>Salta <b>duas casas</b> para a frente, passando por cima da casa do meio. Serve para atravessar fogo e buracos. Não dá para pular se a casa do meio ou a de chegada for parede.</div>
+    </div>
+  </div>
+
+  <h3>Repetições</h3>
+  <p>Em vez de colocar o mesmo bloco várias vezes, coloque-o <b>dentro</b> de uma repetição. Isso economiza blocos.</p>
+  <div class="blocks">
+    <div class="row">
+      <div><span class="blk b-loop">repetir até 🚩</span></div>
+      <div>Repete os blocos de dentro até o panda chegar à bandeira.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-loop">repetir até 🔑</span></div>
+      <div>Repete os blocos de dentro até o panda pegar a chave.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-loop">repetir <span class="tag">4</span> vezes</span></div>
+      <div>Repete os blocos de dentro o número de vezes que você escolher (de 1 a 20). Toque no número para mudá-lo.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-loop">enquanto <span class="tag">▢</span> faça</span></div>
+      <div>Repete os blocos de dentro <b>enquanto</b> a condição for verdadeira. A condição é montada com as peças da categoria Lógica (veja abaixo).</div>
+    </div>
+  </div>
+  <div class="tip warn">⚠️ Se um repetir não tiver nenhum bloco de ação dentro, ou rodar passos demais sem chegar ao fim, o panda se cansa 😵 e a execução para. Confira o que está dentro do repetir.</div>
+
+  <h3>Condições: o panda decide sozinho</h3>
+  <p>Uma condição faz o panda <b>olhar o mapa</b> antes de agir. O mesmo algoritmo passa a funcionar em situações diferentes.</p>
+  <div class="blocks">
+    <div class="row">
+      <div><span class="blk b-if">se existir caminho à <span class="tag">frente ▾</span> faça</span></div>
+      <div>Só executa os blocos de dentro se houver caminho livre na direção escolhida (frente, esquerda ou direita). Escolha a direção no menu do bloco.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-if">se existir caminho à <span class="tag">frente ▾</span> faça</span><br><span class="blk b-if">…senão faça</span></div>
+      <div>Igual ao anterior, mas com um segundo espaço: se o caminho <b>não</b> existir, o panda executa os blocos do "senão".</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-iflogic">se <span class="tag">▢</span> faça</span></div>
+      <div>Um "se" mais poderoso: a condição é montada com as peças de Lógica, o que permite testar fogo, buraco e combinações. Tem um botão <b>+ senão</b> para adicionar o "senão faça". O <b>↺</b> limpa a condição.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-iflogic">senão</span></div>
+      <div>Bloco avulso que só pode ser colocado logo depois de um "se" com condição.</div>
+    </div>
+  </div>
+
+  <h3>Lógica: montando condições</h3>
+  <p>Estas peças só funcionam dentro de um <b>se ▢</b> ou <b>enquanto ▢</b>. Elas são encaixadas nos espaços vazios <b>▢</b>.</p>
+  <div class="blocks">
+    <div class="row">
+      <div><span class="blk b-cond">condição</span></div>
+      <div>Uma pergunta sobre o mapa. Depois de colocada, escolha no menu: existir caminho, fogo ou buraco, à frente, à direita ou à esquerda, ou "existir chão depois do buraco".</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-and">E</span></div>
+      <div>Verdadeiro só se <b>as duas</b> condições forem verdadeiras. Ex.: caminho à frente <b>E</b> sem fogo à frente.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-or">OU</span></div>
+      <div>Verdadeiro se <b>pelo menos uma</b> das condições for verdadeira.</div>
+    </div>
+    <div class="row">
+      <div><span class="blk b-not">NÃO</span></div>
+      <div>Inverte o resultado: NÃO (existir fogo à frente) é verdadeiro quando <b>não há</b> fogo.</div>
+    </div>
+  </div>
+
+  <h3>Como preencher uma expressão</h3>
+  <ol>
+    <li>Adicione um bloco <b>se ▢</b> ou <b>enquanto ▢</b>.</li>
+    <li>Toque numa peça de Lógica na paleta. Ela vai para o primeiro espaço vazio, marcado com <b>▢ ◀</b>.</li>
+    <li>Para escolher outro espaço, toque direto nele e depois na peça.</li>
+    <li>Para trocar uma peça, toque no <b>×</b> dela e coloque outra.</li>
+    <li>Todos os ▢ precisam estar preenchidos antes de executar.</li>
+  </ol>
+  <div class="example">
+    <span class="blk b-iflogic">se (existir caminho à frente) E (NÃO (existir fogo à frente)) faça</span>
+    <div class="in"><span class="blk b-move">avançar</span></div>
+    <span class="blk b-iflogic">senão faça</span>
+    <div class="in"><span class="blk b-turn">vire à direita ↻</span></div>
+  </div>
+  <p>Leitura: se dá para andar e não há fogo, avance. Senão, vire à direita.</p>
+</section>
+
+<section id="mapa">
+  <h2>O mapa e os obstáculos</h2>
+  <div class="legend">
+    <div><b>🚩</b>Bandeira: a chegada. Chegar nela vence a fase.</div>
+    <div><b>🟩</b>Paredes verdes: o panda não passa, e bater nelas encerra a execução.</div>
+    <div><b>🔑</b>Chave: pegue-a passando por cima dela.</div>
+    <div><b>🚩🔒</b>Bandeira trancada: só vale depois de pegar a chave. Com a chave, o cadeado some.</div>
+    <div><b>🔥</b>Fogo: se o panda pisar nele, se queima. Dá para desviar, pular por cima ou apagar.</div>
+    <div><b>🕳️</b>Buraco: se o panda andar para dentro, cai. Atravesse pulando.</div>
+  </div>
+
+  <h3>Apagando o fogo 💨</h3>
+  <p>Com o fogo <b>bem na frente</b> do panda, use <b>4 blocos "vire" seguidos para o mesmo lado</b>. O panda dá uma volta completa, e o vento apaga a chama. Pular por cima do fogo também o apaga.</p>
+
+  <h3>Pulando buracos</h3>
+  <p>O pulo cobre duas casas. Se a casa onde o panda cair for buraco, ele cai. Antes de pular, teste com a condição <b>existir chão depois do buraco</b>.</p>
+</section>
+
+<section id="modos">
+  <h2>Modos de dificuldade</h2>
+  <p>No topo da tela você escolhe o modo. Cada um tem suas fases e o seu próprio progresso.</p>
+  <table>
+    <tr><th>Modo</th><th>O que você aprende</th></tr>
+    <tr><td><b>Iniciante</b></td><td>Dar comandos em sequência: avançar e virar.</td></tr>
+    <tr><td><b>Intermediário</b></td><td>Repetições e condições simples.</td></tr>
+    <tr><td><b>Avançado</b></td><td>Expressões lógicas com E, OU e NÃO.</td></tr>
+  </table>
+  <p>Trocar de modo só é possível enquanto o panda <b>não</b> está executando.</p>
+  <p>O botão <b>🗑️ Esquecer progresso</b>, no canto inferior esquerdo, apaga fases concluídas e soluções salvas. Ele pede confirmação, e o apagamento não pode ser desfeito.</p>
+</section>
+
+<section id="dicas">
+  <h2>Dicas e mensagens do panda</h2>
+  <h3>Se algo der errado</h3>
+  <table>
+    <tr><th>Mensagem</th><th>O que aconteceu</th></tr>
+    <tr><td>💥 Bateu na parede</td><td>Um avançar ou pular foi para uma parede. Revise as curvas.</td></tr>
+    <tr><td>😵 O panda cansou</td><td>Passos demais sem chegar à bandeira, geralmente um repetir sem ação útil dentro.</td></tr>
+    <tr><td>🥺 O panda se queimou</td><td>Ele pisou no fogo. Desvie, pule ou apague.</td></tr>
+    <tr><td>🕳️ Caiu no buraco</td><td>Não havia chão do outro lado do pulo, ou ele andou para dentro do buraco.</td></tr>
+    <tr><td>😕 Quase lá…</td><td>O algoritmo terminou, mas o panda não chegou. Faltam passos.</td></tr>
+  </table>
+
+  <h3>Para pensar melhor</h3>
+  <ul>
+    <li><b>Simule antes.</b> Siga o caminho com o dedo, de bloco em bloco, imaginando para onde o panda olha.</li>
+    <li><b>Procure padrões.</b> Passos que se repetem (andar, virar, andar, virar) pedem um repetir.</li>
+    <li><b>Use o menor número de blocos.</b> O limite da fase é um convite a pensar num algoritmo mais esperto.</li>
+    <li><b>Reduza a velocidade</b> para ver qual bloco está errado: ele fica com contorno amarelo.</li>
+    <li><b>Teste e corrija.</b> Errar faz parte; depurar é o que programadores fazem o tempo todo.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>Boa sorte, e bom jogo! 🐼</footer>
+
+</body>
+</html>
