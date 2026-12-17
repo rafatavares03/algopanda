@@ -141,6 +141,8 @@ function restoreProgress(){
 
 let grid, rows, cols, start, goal, panda, cellPx;
 let goalLocked, key, hasKey = false;
+const MAX_BREATH = 5;
+let breath = MAX_BREATH;
 
 /* =====================================================================
    HELPERS — árvore de blocos
@@ -883,6 +885,7 @@ function renderBoard(){
     if (grid[y][x] === "K"){ c.classList.add("key"); c.textContent = "🔑"; }
     if (grid[y][x] === "F"){ c.classList.add("fire"); c.textContent = "🔥"; }
     if (grid[y][x] === "B"){ c.classList.add("hole"); c.textContent = "🕳️"; }
+    if (grid[y][x] === "W"){ c.classList.add("water");}
     board.appendChild(c);
   }
   updateGoal();
@@ -908,6 +911,8 @@ function resetPanda(){
   renderBoard();
   setPandaView();
   hasKey = false;
+  breath = MAX_BREATH;
+  renderBreath();
   updateGoal();
 }
 function updateGoal(){
@@ -929,6 +934,44 @@ async function fallInHole(){
   throw FELL;
 }
 
+function renderBreath(){
+  let el = $("#breath");
+  if (!el){
+    el = document.createElement("div");
+    el.id = "breath";
+    $("#board").before(el);
+  }
+  el.style.display = grid.some(r => r.includes("W")) ? "flex" : "none";
+  el.innerHTML = "<span>🫧 Fôlego</span>" +
+    Array.from({length: MAX_BREATH}, (_, i) =>
+      `<i class="${i < breath ? "on" : ""}"></i>`).join("");
+}
+
+async function drown(){
+  const p = $("#panda");
+  const cell = $("#board").children[panda.y * cols + panda.x];
+  const dur = (0.7 * speedF()) + "s";
+
+  p.style.animationDuration = dur;
+  p.classList.add("sink");
+
+  const fx = document.createElement("div");
+  fx.className = "splashfx";
+  fx.textContent = "💦";
+  fx.style.animationDuration = dur;
+  cell.appendChild(fx);
+
+  await del(700);
+  throw DROWN;
+}
+
+function updateBreath(){
+  const inWater = cellAt(panda) === "W";
+  $("#panda").classList.toggle("swim", inWater);
+  breath = inWater ? breath - 1 : Math.min(MAX_BREATH, breath + 1);
+  renderBreath();
+}
+
 /* =====================================================================
    EXECUÇÃO
    ===================================================================== */
@@ -944,7 +987,7 @@ async function del(ms){                  // espera sensível à velocidade e ao 
     await sleep(Math.min(80, r));
   }
 }
-const WIN="WIN", WALL="WALL", TIRED="TIRED", STOP="STOP", BURNT="BURNT", FELL="FELL";
+const WIN="WIN", WALL="WALL", TIRED="TIRED", STOP="STOP", BURNT="BURNT", FELL="FELL", DROWN="DROWN";
 let steps = 0;
 
 function clearHighlights(){
@@ -1007,21 +1050,30 @@ async function runBlock(b){
       tick();
       await flash(b.id, 120);
       const n = ahead(panda.d);
+
+       
+
       if (cellAt(n) === "B"){
         panda.x = n.x; panda.y = n.y; setPandaView();
         await del(330);
         await fallInHole();
       }
+      
       if (!isPath(n.x, n.y)){
         $("#panda").classList.add("bump");
         await del(320);
         throw WALL;
       }
+
       panda.x = n.x; panda.y = n.y;
       setPandaView();
+      updateBreath();
       if (grid[panda.y][panda.x] === "F") throw BURNT;
       await del(330);
+
+      if (breath <= 0) await drown();         
       arrive();
+
       break;
     }
 
@@ -1130,7 +1182,9 @@ async function runBlock(b){
         cells[mid.y * cols + mid.x].textContent = "";
       }
       panda.x = end.x; panda.y = end.y; setPandaView();
+      updateBreath();
       await del(330);
+      if (breath <= 0) await drown();
       if (cellAt(end) === "B") await fallInHole();
       if (cellAt(end) === "F") throw BURNT;
       arrive();
@@ -1184,7 +1238,7 @@ async function execute(){
   try {
     await runSeq(program);
   } catch(e){
-    if (e===WIN || e===WALL || e===TIRED || e===STOP || e===BURNT || e===FELL) result = e;
+    if (e===WIN || e===WALL || e===TIRED || e===STOP || e===BURNT || e===FELL || e===DROWN) result = e;
     else { running=false; setRunningUI(false); throw e; }
   }
   clearHighlights();
@@ -1219,6 +1273,10 @@ async function execute(){
   } else if (result === BURNT) {
     showModal("🥺","O panda se queimou!",
       "O panda passou por um foco de incêndio. Tente desviar das chamas para que o panda chegue em segurança.",
+      "Reiniciar fase", ()=>{ hideModal(); resetPanda(); });
+  } else if (result === DROWN) {
+    showModal("⛲","O panda afogou!",
+      "O panda tentou nadar mais que seu folêgo aguentava. Veficique o limite do panda para que o panda chegue em segurança.",
       "Reiniciar fase", ()=>{ hideModal(); resetPanda(); });
   } else if (result === STOP){
     resetPanda();

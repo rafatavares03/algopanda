@@ -2,6 +2,19 @@
   "levels": [
     {
       "grid": [
+        "###############",
+        "#S..WWW.WW...G#",
+        "###############"
+      ],
+      "dir": 0,
+      "limit": 50,
+      "tip": "<b>Fase 1:</b> arraste o olhar até a bandeira 🚩. Toque no bloco <b>avançar</b> para adicioná-lo ao seu algoritmo e leve o panda até lá!",
+      "blocks": [
+        "move"
+      ]
+    },
+    {
+      "grid": [
         "######",
         "#S..G#",
         "######"

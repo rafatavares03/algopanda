@@ -464,3 +464,36 @@ body{ padding-bottom:60px; }
   outline: 3px dashed #f59e0b;
   outline-offset: -3px;
 }
+
+
+
+.cell.path.water{
+  background:
+    repeating-linear-gradient(135deg,#ffffff26 0 6px,#0000 6px 12px),
+    linear-gradient(180deg,#5bb8f5,#2f86d6);
+}
+
+/* panda meio afundado: faixa de água por cima da metade de baixo */
+#panda.swim::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:48%;
+  background:linear-gradient(180deg,#5bb8f5d9,#2f86d6f2);
+  border-top:2px solid #ffffffaa;
+}
+
+/* afogando */
+#panda.sink{animation:sink ease-in forwards;}
+@keyframes sink{to{transform:translateY(35%) scale(.7); opacity:0;}}
+.cell.path.water{ position:relative; }
+
+.splashfx{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(var(--cell)*1.1);
+  z-index:6; pointer-events:none;
+  animation:gust ease-out forwards;
+}
+
+/* barrinhas de fôlego */
+#breath{display:flex; align-items:center; gap:5px; font-size:.8rem; font-weight:700; color:#2f6fb0;}
+#breath i{width:22px; height:10px; border-radius:5px; background:#cfe3f5; display:block;}
+#breath i.on{background:linear-gradient(180deg,#5bb8f5,#2f86d6);}
