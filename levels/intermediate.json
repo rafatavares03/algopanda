@@ -425,16 +425,10 @@
         "#########"
       ],
       "dir": 0,
-      "limit": 6,
-      "tip": "<b>Fase 21 — Labirinto:</b> há mais de uma abertura em diferentes pontos do mapa. Organize as decisões para que o panda escolha o caminho correto sem depender de uma sequência fixa de curvas.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "if",
-        "ifelse"
-      ]
+      "limit": 5,
+      "tip": "<b>Fase 21 — Labirinto:</b> há mais de uma abertura em diferentes pontos do mapa. Não decore a sequência de curvas: escreva uma regra curta que o panda aplique a cada passo.",
+      "blocks": ["move", "left", "right", "repeat", "if", "ifelse"],
+      "required": ["repeat>ifelse"]
     },
     {
       "grid": [
@@ -448,15 +442,10 @@
         "#########"
       ],
       "dir": 2,
-      "limit": 8,
-      "tip": "<b>Fase 22 — Sem virar à direita:</b> o bloco de virar à direita não está disponível. Descubra como completar as curvas usando apenas as instruções restantes.",
-      "blocks": [
-        "move",
-        "left",
-        "repeat",
-        "if",
-        "ifelse"
-      ]
+      "limit": 7,
+      "tip": "<b>Fase 22 — Sem virar à direita:</b> o bloco de virar à direita não está disponível. Três giros à esquerda equivalem a um giro à direita. Monte uma regra de decisão dentro de uma repetição.",
+      "blocks": ["move", "left", "repeat", "if", "ifelse"],
+      "required": ["repeat>ifelse"]
     },
     {
       "grid": [
@@ -467,16 +456,28 @@
         "##############"
       ],
       "dir": 0,
-      "limit": 17,
-      "tip": "<b>Fase 23 — Atalho perigoso:</b> existem duas rotas. O atalho superior tem água demais para o fôlego disponível; use as condições para seguir pelo desvio inferior e aproveitar as plataformas secas.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatFor",
-        "if",
-        "ifelse"
+      "limit": 4,
+      "tip": "<b>Fase 23 — Atalho perigoso:</b> o caminho de cima tem água demais para o fôlego do panda. O esqueleto já decide o que fazer quando há caminho à frente. Complete o que fazer quando não há, e cuidado com a ordem em que o panda testa as direções.",
+      "blocks": ["move", "left", "right", "repeat", "if", "ifelse"],
+      "prefill": [
+        {
+          "t": "repeat",
+          "locked": true,
+          "body": [
+            {
+              "t": "ifelse",
+              "cond": "front",
+              "locked": true,
+              "body": [
+                {
+                  "t": "move",
+                  "locked": true
+                }
+              ],
+              "elseBody": []
+            }
+          ]
+        }
       ]
     },
     {
@@ -489,15 +490,10 @@
         "#########"
       ],
       "dir": 0,
-      "limit": 6,
-      "tip": "<b>Fase 24 — Chave e cadeado:</b> a bandeira está trancada. Primeiro alcance a chave e, depois, use as repetições para seguir até o cadeado.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatKey"
-      ]
+      "limit": 5,
+      "tip": "<b>Fase 24 — Chave e cadeado:</b> a bandeira está trancada. Use uma repetição que termina ao pegar a chave e outra que termina ao chegar ao cadeado.",
+      "blocks": ["move", "left", "right", "repeat", "repeatKey"],
+      "required": ["repeatKey", "repeat"]
     },
     {
       "grid": [
@@ -511,16 +507,9 @@
       ],
       "dir": 0,
       "limit": 12,
-      "tip": "<b>Fase 25 — Repita até encontrar a chave:</b> o objetivo muda durante a fase. Use <b>repetir até chave</b> para a primeira parte e organize separadamente o caminho até o cadeado.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatKey",
-        "if",
-        "ifelse"
-      ]
+      "tip": "<b>Fase 25 — Escada até a chave:</b> a subida e a descida têm degraus parecidos, mas as curvas se invertem. Dedique uma repetição a cada metade do percurso.",
+      "blocks": ["move", "left", "right", "repeat", "repeatKey"],
+      "required": ["repeatKey", "repeat"]
     },
     {
       "grid": [
@@ -535,15 +524,23 @@
         "############"
       ],
       "dir": 0,
-      "limit": 12,
-      "tip": "<b>Fase 26 — Zigue-zague com chave:</b> o trajeto até a chave não é igual ao trajeto até o cadeado. Identifique os dois padrões e evite misturá-los na mesma repetição.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatKey",
-        "repeatFor"
+      "limit": 7,
+      "tip": "<b>Fase 26 — Zigue-zague com chave:</b> o caminho até a chave e a subida até o cadeado seguem o mesmo padrão, separados por um pequeno ajuste. O esqueleto indica a estrutura; descubra o padrão e o ajuste.",
+      "blocks": ["move", "left", "right", "repeat", "repeatFor"],
+      "prefill": [
+        {
+          "t": "repeat",
+          "locked": true,
+          "body": [
+            {
+              "t": "repeatFor",
+              "times": 3,
+              "locked": true,
+              "lockedTimes": true,
+              "body": []
+            }
+          ]
+        }
       ]
     },
     {
@@ -561,15 +558,17 @@
         "###############"
       ],
       "dir": 0,
-      "limit": 15,
-      "tip": "<b>Fase 27 — Cruz trancada:</b> percorra os braços do mapa para alcançar a chave e, em seguida, encontre a saída. Observe como os trechos se conectam ao redor do centro.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatKey",
-        "repeatFor"
+      "limit": 14,
+      "tip": "<b>Fase 27 — Cruz trancada:</b> o contorno da cruz repete um grupo de três lados com curvas diferentes. O esqueleto diz quantas vezes o grupo se repete; depois da chave, a volta é outra história.",
+      "blocks": ["move", "left", "right", "repeatFor"],
+      "prefill": [
+        {
+          "t": "repeatFor",
+          "times": 2,
+          "locked": true,
+          "lockedTimes": true,
+          "body": []
+        }
       ]
     },
     {
@@ -585,15 +584,49 @@
         "#############"
       ],
       "dir": 0,
-      "limit": 19,
-      "tip": "<b>Fase 28 — Muralha:</b> o caminho até a chave e o retorno até o cadeado percorrem lados diferentes da estrutura. Planeje a sequência completa antes de executar.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatKey",
-        "repeatFor"
+      "limit": 12,
+      "tip": "<b>Fase 28 — Muralha:</b> as ameias formam um ciclo longo que se repete até a chave. O esqueleto já traz a volta por baixo; falta montar o ciclo.",
+      "blocks": ["move", "left", "right", "repeatFor"],
+      "prefill": [
+        {
+          "t": "repeatFor",
+          "times": 2,
+          "locked": true,
+          "lockedTimes": true,
+          "body": []
+        },
+        {
+          "t": "right",
+          "locked": true
+        },
+        {
+          "t": "repeatFor",
+          "times": 4,
+          "locked": true,
+          "lockedTimes": true,
+          "body": [
+            {
+              "t": "move",
+              "locked": true
+            }
+          ]
+        },
+        {
+          "t": "right",
+          "locked": true
+        },
+        {
+          "t": "repeatFor",
+          "times": 10,
+          "locked": true,
+          "lockedTimes": true,
+          "body": [
+            {
+              "t": "move",
+              "locked": true
+            }
+          ]
+        }
       ]
     },
     {
@@ -612,16 +645,9 @@
       ],
       "dir": 0,
       "limit": 6,
-      "tip": "<b>Fase 29 — Espiral trancada:</b> há poucos blocos disponíveis para um caminho longo. Em vez de descrever cada passo, procure uma regra que se repita ao longo da espiral.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatKey",
-        "if",
-        "ifelse"
-      ]
+      "tip": "<b>Fase 29 — Espiral trancada:</b> entre na espiral até a chave e volte até o cadeado com o mesmo conjunto de regras. Pense em decisões encaixadas: primeiro a frente, depois o lado. A chave é recolhida sozinha quando o panda passa por ela.",
+      "blocks": ["move", "left", "right", "repeat", "repeatKey", "if", "ifelse"],
+      "required": ["repeat>ifelse>ifelse"]
     },
     {
       "grid": [
@@ -638,15 +664,24 @@
         "###########"
       ],
       "dir": 1,
-      "limit": 7,
-      "tip": "<b>Fase 30 — Último desafio de lógica:</b> combine chave, cadeado e condições. O bloco de virar à direita continua indisponível, então planeje como contornar o mapa com as instruções restantes.",
-      "blocks": [
-        "move",
-        "left",
-        "repeat",
-        "repeatKey",
-        "if",
-        "ifelse"
+      "limit": 6,
+      "tip": "<b>Fase 30 — Último desafio de lógica:</b> sem virar à direita, com chave e cadeado. O esqueleto já traz a decisão principal; escolha o que o panda faz em cada caso e o que ele precisa verificar além disso.",
+      "blocks": ["move", "left", "repeat", "if", "ifelse"],
+      "required": ["ifelse>move", "ifelse>left"],
+      "prefill": [
+        {
+          "t": "repeat",
+          "locked": true,
+          "body": [
+            {
+              "t": "ifelse",
+              "cond": "front",
+              "locked": true,
+              "body": [],
+              "elseBody": []
+            }
+          ]
+        }
       ]
     },
     {
@@ -662,15 +697,58 @@
         "###############"
       ],
       "dir": 0,
-      "limit": 14,
-      "tip": "<b>Fase 31 — Ilhas em curva:</b> a chave está depois de várias travessias. Cada trecho de água exige fôlego suficiente; use as pequenas plataformas secas para recuperar as bolhas antes de continuar.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatKey",
-        "repeatFor"
+      "limit": 8,
+      "tip": "<b>Fase 31 — Ilhas em curva:</b> três lagos de 4 blocos e duas ilhas de 2 blocos. O esqueleto já traz as travessias. Descubra o que fazer em cada ilha para encher o fôlego e onde virar.",
+      "blocks": ["move", "left", "right", "repeat", "repeatFor"],
+      "prefill": [
+        {
+          "t": "repeatFor",
+          "times": 6,
+          "locked": true,
+          "lockedTimes": true,
+          "body": [
+            {
+              "t": "move",
+              "locked": true
+            }
+          ]
+        },
+        {
+          "t": "repeatFor",
+          "times": 2,
+          "locked": true,
+          "body": []
+        },
+        {
+          "t": "repeatFor",
+          "times": 6,
+          "locked": true,
+          "lockedTimes": true,
+          "body": [
+            {
+              "t": "move",
+              "locked": true
+            }
+          ]
+        },
+        {
+          "t": "repeatFor",
+          "times": 2,
+          "locked": true,
+          "body": []
+        },
+        {
+          "t": "repeatFor",
+          "times": 6,
+          "locked": true,
+          "lockedTimes": true,
+          "body": [
+            {
+              "t": "move",
+              "locked": true
+            }
+          ]
+        }
       ]
     },
     {
@@ -693,20 +771,26 @@
         "################"
       ],
       "dir": 1,
-      "limit": 15,
-      "tip": "<b>Fase 32 — Arquipélago:</b> atravesse uma região extensa de água conectando as pequenas ilhas. Planeje cada mergulho e observe o padrão de deslocamento que se repete entre as áreas seguras.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat",
-        "repeatFor"
+      "limit": 14,
+      "tip": "<b>Fase 32 — Arquipélago:</b> cada ilha 2x2 precisa ser contornada inteira para encher o fôlego antes do próximo lago de 4 blocos, e o sentido do contorno alterna. As curvas do contorno têm de ficar dentro de repetições.",
+      "blocks": ["move", "left", "right", "repeat", "repeatFor"],
+      "required": ["repeatFor>left", "repeatFor>right"],
+      "prefill": [
+        {
+          "t": "repeat",
+          "locked": true,
+          "body": []
+        }
       ]
     },
     {
       "grid": [
         "#######",
-        "##G####",
+        "##....#",
+        "##.##.#",
+        "##.##.#",
+        "#G....#",
+        "##.####",
         "##S...#",
         "##.##.#",
         "##.##.#",
@@ -714,33 +798,39 @@
         "#######"
       ],
       "dir": 0,
-      "limit": 16,
-      "tip": "<b>Fase 33 — Três níveis de repetição:</b> construa três blocos <b>repetir x vezes</b>, um dentro do outro, e ajuste os três contadores para <b>3</b>. As camadas multiplicam o trabalho: <b>3 × 3 × 3 = 27</b> execuções do movimento interno em cada lado do circuito. Complete as voltas e só depois siga para a bandeira.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeatFor"
+      "limit": 7,
+      "tip": "<b>Fase 33 — Voltas dentro de voltas:</b> cada anel é um quadrado de 3 passos por lado, e um corredor liga um anel ao seguinte. Monte o percurso com repetições aninhadas: passos dentro de lados, lados dentro de voltas, voltas dentro do percurso.",
+      "blocks": ["move", "left", "right", "repeatFor"],
+      "required": ["repeatFor>repeatFor>repeatFor"],
+      "prefill": [
+        {
+          "t": "repeatFor",
+          "times": 2,
+          "locked": true,
+          "lockedTimes": true,
+          "body": []
+        }
       ]
     },
     {
       "grid": [
-        "#######",
-        "##L####",
-        "##SWWW#",
-        "##.##.#",
-        "##.##.#",
-        "##...K#",
-        "#######"
+        "###################",
+        "#S..WWWW...WWWW..G#",
+        "#.#.####.#.####.#.#",
+        "#...####...####...#",
+        "###################"
       ],
       "dir": 0,
-      "limit": 16,
-      "tip": "<b>Fase 34 — Circuito submerso:</b> use novamente três blocos <b>repetir x vezes</b> aninhados, todos com o contador em <b>3</b>. A chave está no circuito e o cadeado fica na saída. A faixa de água consome fôlego em cada passagem; organize as voltas para aproveitar os trechos secos e terminar o percurso em segurança.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeatFor"
+      "limit": 6,
+      "tip": "<b>Fase 34 — Anéis no lago:</b> cada lago tem 4 blocos de água, e as ilhas são anéis pequenos. Passar direto pela borda do anel não recupera as bolhas: dê a volta completa antes de atravessar.",
+      "blocks": ["move", "left", "right", "repeat", "repeatFor"],
+      "required": ["repeatFor>repeatFor"],
+      "prefill": [
+        {
+          "t": "repeat",
+          "locked": true,
+          "body": []
+        }
       ]
     }
   ]
