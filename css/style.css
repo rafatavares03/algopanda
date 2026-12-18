@@ -497,3 +497,11 @@ body{ padding-bottom:60px; }
 #breath{display:flex; align-items:center; gap:5px; font-size:.8rem; font-weight:700; color:#2f6fb0;}
 #breath i{width:22px; height:10px; border-radius:5px; background:#cfe3f5; display:block;}
 #breath i.on{background:linear-gradient(180deg,#5bb8f5,#2f86d6);}
+
+
+#required{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0;font-size:.85rem}
+#required .req{padding:.15rem .5rem;border-radius:999px;background:#fde8e8;color:#8a1f1f}
+#required .req.ok{background:#e0f5e4;color:#1d6b2f}
+
+.pblk.locked{outline:2px dashed #b08a3e;background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(176,138,62,.08) 8px 16px)}
+.pblk.locked > .hd::after{content:" 🔒";font-size:1em;opacity:.7}

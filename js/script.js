@@ -16,6 +16,7 @@ let LEVEL_SETS = {
 };
 let currentDifficulty = "beginner";
 let LEVELS = LEVEL_SETS[currentDifficulty];
+
 const FINAL_MESSAGES = {
   beginner: "Você completou o modo iniciante e aprendeu a dar comandos em sequência: avançar e virar. Agora você já sabe montar um caminho do começo ao fim!",
   intermediate: "Você completou o modo intermediário e aprendeu a usar repetições e condições simples. Seus algoritmos já repetem ações e tomam decisões.",
@@ -35,6 +36,7 @@ function setDifficulty(name){
 
   completed.clear();
   program = [];
+  requiredBlocks = [];
   selZone = { id:null, arm:null };
   selBlock = null;
   selSlot = null;
@@ -60,6 +62,13 @@ document.querySelectorAll("#difficulty button").forEach(btn => {
 
 let spinDir = null;
 let spinCount = 0;
+
+const BLOCK_NAMES = {
+  move: "avançar", left: "vire à esquerda", right: "vire à direita", jump: "pular",
+  repeat: "repetir até 🚩", repeatKey: "repetir até 🔑", repeatFor: "repetir x vezes",
+  while: "enquanto", if: "se", ifelse: "se…senão", ifexpr: "se (expressão)", else: "senão",
+};
+const reqLabel = r => r.split(">").map(t => BLOCK_NAMES[t] ?? t).join(" ➜ ");
 
 const DIRS = [[1,0],[0,1],[-1,0],[0,-1]];        // right, down, left, up
 const LOCKED_GOAL_HTML = '<span class="flag">🚩</span><span class="lock">🔒</span>';
@@ -106,6 +115,7 @@ const CATEGORIES = [
    ===================================================================== */
 let levelIndex = 0;
 let program = [];          // árvore de blocos
+let requiredBlocks = [];   // ex.: ["repeat"]
 let nextId  = 1;
 let selZone = { id:null, arm:null };   // id null = raiz
 let selBlock = null;       // bloco "se" que está recebendo peças da expressão
@@ -147,6 +157,31 @@ let breath = MAX_BREATH;
 /* =====================================================================
    HELPERS — árvore de blocos
    ===================================================================== */
+
+
+function hydrate(spec){
+  return (spec ?? []).map(s => {
+    const b = newBlock(s.t);
+    if (s.times !== undefined) b.times = s.times;
+    if (s.cond) b.cond = s.cond;
+    if (s.locked) b.locked = true;
+    if (s.lockedTimes) b.lockedTimes = true;
+    if (b.body && s.body) b.body = hydrate(s.body);
+    if (b.elseBody && s.elseBody) b.elseBody = hydrate(s.elseBody);
+    return b;
+  });
+}
+
+function defaultZone(){
+  let list = program, id = null;
+  for (;;){
+    const next = list.find(b => b.locked && b.body);
+    if (!next) break;
+    id = next.id; list = next.body;
+  }
+  return id === null ? { id:null, arm:null } : { id, arm:"body" };
+}
+
 function newBlock(type){
   const b = { id: nextId++, t:type };
   if (type === "repeat" || type === "repeatKey" || type === "repeatFor") b.body = [];
@@ -158,7 +193,7 @@ function newBlock(type){
   return b;
 }
 function countBlocks(list){
-  return list.reduce((a, b) => a + 1 +
+  return list.reduce((a, b) => a + (b.locked ? 0 : 1) +
     (b.body ? countBlocks(b.body) : 0) +
     (b.elseBody ? countBlocks(b.elseBody) : 0), 0);
 }
@@ -184,19 +219,30 @@ function locate(id, list = program){
   }
   return null;
 }
+
 function removeBlock(list, id){
   for (let i = 0; i < list.length; i++){
-    if (list[i].id === id){
+    const b = list[i];
+
+    if (b.id === id){
+      if (b.locked) return false;
+
       const next = list[i + 1];
-      const pairs = ELSE_PARENTS.includes(list[i].t) && next && next.t === "else";
+      const pairs = ELSE_PARENTS.includes(b.t) &&
+                    next && next.t === "else";
+
       list.splice(i, pairs ? 2 : 1);
       return true;
     }
-    if (list[i].body && removeBlock(list[i].body, id)) return true;
-    if (list[i].elseBody && removeBlock(list[i].elseBody, id)) return true;
+
+    if (b.body && removeBlock(b.body, id)) return true;
+
+    if (b.elseBody && removeBlock(b.elseBody, id)) return true;
   }
+
   return false;
 }
+
 function targetList(){
   if (selZone.id === null) return program;
   const b = findBlock(program, selZone.id);
@@ -429,7 +475,8 @@ function timesInput(b){
     s.value = b.times;
   };
   s.onclick = e => e.stopPropagation();
-  s.disabled = running;
+  // s.disabled = running;
+  s.disabled = running || b.lockedTimes;
   return s;
 }
 function condSelect(b){
@@ -564,6 +611,7 @@ function blockEl(b, ownerId, arm){
   const d = document.createElement("div");
   d.className = "blk pblk " + b.t;
   d.dataset.bid = b.id;
+  if (b.locked) d.classList.add("locked");
   // bloco simples seleciona a área onde está;
   // bloco-recipiente seleciona o seu interior ("faça")
   d.onclick = e => {
@@ -576,12 +624,13 @@ function blockEl(b, ownerId, arm){
     else selectZone(ownerId, arm);
   };
 
-  d.draggable = b.t !== "else" && !running;
-
+  d.draggable = b.t !== "else" && !running && !b.locked;
   d.addEventListener("mousedown", e => {
-    d.draggable = b.t !== "else" && !running &&
+    d.draggable = b.t !== "else" && !running && !b.locked &&
                   !e.target.closest("input, select, button");
   });
+
+
   d.addEventListener("dragstart", e => {
     e.stopPropagation();                       
     if (running){ e.preventDefault(); return; }
@@ -630,25 +679,29 @@ function blockEl(b, ownerId, arm){
   }
   if (b.body) head.title = "Toque para inserir blocos dentro do faça";
   d.appendChild(head);
+  
+  // if (!b.locked){
+    const rm = document.createElement("button");
+    rm.className = "rm";
+    rm.textContent = "×";
+    rm.title = "Remover bloco";
+    rm.addEventListener("click", e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (running) return;
 
-  const rm = document.createElement("button");
-  rm.className = "rm";
-  rm.textContent = "×";
-  rm.title = "Remover bloco";
-  rm.addEventListener("click", e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (running) return;
+      removeBlock(program, b.id);
+      if (selBlock && !findBlock(program, selBlock.id)) selBlock = null;
+      if (selZone.id !== null && !findBlock(program, selZone.id)){
+        selZone = { id:null, arm:null };
+      }
+      selSlot = null;
+      renderProgram();
+    });
 
-    removeBlock(program, b.id);
-    if (selBlock && !findBlock(program, selBlock.id)) selBlock = null;
-    if (selZone.id !== null && !findBlock(program, selZone.id)){
-      selZone = { id:null, arm:null };
-    }
-    selSlot = null;
-    renderProgram();
-  });
-  d.appendChild(rm);
+    rm.style.display = b.locked ? "none" : ""
+    d.appendChild(rm);
+  // }
 
   if (b.body){
     const arm = document.createElement("div");
@@ -704,10 +757,12 @@ function blockEl(b, ownerId, arm){
     }
   return d;
 }
+
 function renderProgram(){
   const root = $("#progRoot");
   root.innerHTML = "";
   root.classList.toggle("sel", selZone.id === null);
+
   root.onclick = () => {
     if (running) return;
     selZone = { id:null, arm:null };
@@ -725,9 +780,11 @@ function renderProgram(){
   }
   root.appendChild(addBar(null, null, program.length === 0));
   const n = countBlocks(program), lim = LEVELS[levelIndex].limit;
+  
   const c = $("#counter");
   c.textContent = `Blocos: ${n} / ${lim}`;
   c.classList.toggle("full", n >= lim);
+  renderRequired();
 }
 
 /* ---------- reordenar por arrastar ---------- */
@@ -759,6 +816,7 @@ function moveBlock(id, destList, index){
   const loc = locate(id);
   if (!loc) return;
   const moving = loc.list[loc.index];
+  if (moving.locked) return;
   if (containsList(moving, destList)) return;          
 
   // um "se" leva junto o "senão" que vem logo depois
@@ -841,16 +899,19 @@ function loadLevel(i){
     if (grid[y][x] === "K") key = {x, y};
   }
   // program = [];
-  program = readProgress().levels?.[currentDifficulty]?.solutions?.[i] ?? [];
-  nextId = Math.max(nextId, maxId(program) + 1);  
-  selZone = { id:null, arm:null };
+  program = readProgress().levels?.[currentDifficulty]?.solutions?.[i] ?? hydrate(L.prefill);
+  nextId = Math.max(nextId, maxId(program) + 1);
+  selZone = defaultZone();
   selBlock = null;
   selSlot = null;
   $("#tip").innerHTML = L.tip;
   $("#lvlTitle").textContent = `Fase ${i+1} de ${LEVELS.length}`;
-  renderDots(); renderPalette(); renderBoard(); renderProgram();
+  requiredBlocks = L.required ?? [];
+  renderDots(); renderPalette(); renderBoard(); renderProgram(); renderRequired();
   $("#btnPrev").disabled = (i === 0);
   $("#btnNext").disabled = (i === LEVELS.length-1);
+  
+
   resetPanda();
   saveProgress();
 }
@@ -970,6 +1031,21 @@ function updateBreath(){
   $("#panda").classList.toggle("swim", inWater);
   breath = inWater ? breath - 1 : Math.min(MAX_BREATH, breath + 1);
   renderBreath();
+}
+
+function renderRequired(){
+  const list = requiredBlocks ?? [];
+  let el = $("#required");
+  if (!el){
+    el = document.createElement("div");
+    el.id = "required";
+      $("#tip").appendChild(el);
+  }
+  el.style.display = list.length ? "flex" : "none";
+  el.innerHTML = "<span>📌 Obrigatório:</span>" + list.map(r => {
+    const ok = isRequirementMet(r);
+    return `<b class="req${ok ? " ok" : ""}">${ok ? "✓" : "○"} ${reqLabel(r)}</b>`;
+  }).join("");
 }
 
 /* =====================================================================
@@ -1217,12 +1293,35 @@ async function runBlock(b){
   }
 }
 
+
+function hasPattern(list, chain){
+  for (const b of list){
+    const inside = [...(b.body ?? []), ...(b.elseBody ?? [])];
+    if (b.t === chain[0] &&
+        (chain.length === 1 || hasPattern(inside, chain.slice(1)))) return true;
+    if (hasPattern(inside, chain)) return true;
+  }
+  return false;
+}
+
+const isRequirementMet = r => hasPattern(program, r.split(">"));
+const missingRequired  = () => requiredBlocks.filter(r => !isRequirementMet(r));
+
 async function execute(){
   if (running) return;
   if (program.length === 0){
     showModal("🤔","Algoritmo vazio","Adicione blocos antes de executar!","Ok", hideModal);
     return;
   }
+  
+  const missing = missingRequired();
+  if (missing.length){
+    showModal("📌", "Faltam blocos obrigatórios",
+      "Nesta fase você precisa usar: " + missing.map(reqLabel).join(" e ") + ".",
+      "Ok", hideModal);
+    return;
+  }
+
   if (!programComplete(program)){
     showModal("🧩","Condição incompleta",
       "Preencha todos os ▢ dos blocos se antes de executar.",
@@ -1318,7 +1417,8 @@ $("#btnRun").onclick = execute;
 $("#btnStop").onclick = ()=>{ abortFlag = true; };
 $("#btnClear").onclick = ()=>{
   if (running) return;
-  program = [];selZone = { id:null, arm:null };selBlock = null;selSlot = null;
+  program = hydrate(LEVELS[levelIndex].prefill);
+  selZone = defaultZone(); selBlock = null; selSlot = null;
   renderProgram(); resetPanda();
 };
 

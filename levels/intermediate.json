@@ -1,4 +1,4 @@
-{
+    {
   "levels": [
     {
       "grid": [
@@ -8,12 +8,16 @@
       ],
       "dir": 0,
       "limit": 3,
-      "tip": "<b>Fase 1 — novo bloco: repetir x vezes 🔄.</b> Informe quantas vezes os passos devem ser repetidos e chegue ao destino utilizando menos blocos.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeatFor"
+      "tip": "<b>Fase 1 — Repetição contada:</b> use <b>repetir x vezes</b> para executar o mesmo movimento sem montar vários blocos iguais. Ajuste o contador até alcançar a bandeira.",
+      "blocks": ["move", "left", "right", "repeatFor", "repeat"],
+      "required": ["left", "right"],
+      "prefill": [{ "t": "repeatFor", "times": 3, "locked": true, "lockedTimes": true,
+        "body": [
+          { "t": "repeatFor", "times": 2, "locked": true, "lockedTimes": true, "body": [{ "t": "move", "locked": true }] },
+          { "t": "left", "locked": true },
+          { "t": "repeatFor", "times": 2, "locked": true, "lockedTimes": true, "body": [{ "t": "move", "locked": true }] },
+          { "t": "right", "locked": true }
+        ]}
       ]
     },
     {
@@ -27,7 +31,7 @@
       ],
       "dir": 0,
       "limit": 6,
-      "tip": "<b>Fase 2:</b> Faça a curva para chegar ao destino. DICA: nem toda instrução precisa ser repetida.",
+      "tip": "<b>Fase 2 — Uma curva no caminho:</b> o corredor termina com uma curva. Repita apenas o trecho que se mantém igual e deixe a mudança de direção fora da repetição.",
       "blocks": [
         "move",
         "left",
@@ -43,25 +47,7 @@
       ],
       "dir": 0,
       "limit": 3,
-      "tip": "<b>Fase 3 — novo bloco: repetir até 🔄🚩.</b> As vezes estamos mais interessados em onde queremos chegar.",
-      "blocks": [
-        "move",
-        "left",
-        "right",
-        "repeat"
-      ]
-    },
-    {
-      "grid": [
-        "######",
-        "###.G#",
-        "##..##",
-        "#S.###",
-        "######"
-      ],
-      "dir": 0,
-      "limit": 6,
-      "tip": "<b>Fase 4 — Degraus curtos:</b> antes da escadaria grande, treine com poucos degraus. Descubra qual par de passos se repete.",
+      "tip": "<b>Fase 3 — Até a bandeira:</b> agora você não precisa definir quantas vezes avançar. Use <b>repetir até</b> para continuar executando o percurso enquanto o destino ainda não foi alcançado.",
       "blocks": [
         "move",
         "left",
@@ -84,7 +70,7 @@
       ],
       "dir": 0,
       "limit": 6,
-      "tip": "<b>Fase 5:</b> Suba os degraus 📈.",
+      "tip": "<b>Fase 4 — Primeira escadaria:</b> observe o pequeno padrão de avanço e curva que forma os degraus. Descubra quais ações podem ficar dentro de uma repetição.",
       "blocks": [
         "move",
         "left",
@@ -94,20 +80,17 @@
     },
     {
       "grid": [
-        "###########",
-        "#S.########",
-        "##..#######",
-        "###..######",
-        "####.K#####",
-        "#####..####",
-        "######..###",
-        "#######..##",
-        "########.L#",
-        "###########"
+        "############",
+        "#S...#######",
+        "####.#######",
+        "####....####",
+        "#######.####",
+        "#######...G#",
+        "############"
       ],
       "dir": 0,
-      "limit": 6,
-      "tip": "<b>Fase 6:</b> Desça os degraus 📉. Agora o destino é um cadeado 🔐: pegue a chave 🔑 que está no meio da escada!",
+      "limit": 9,
+      "tip": "<b>Fase 5 — Degraus desiguais:</b> nem todos os trechos têm o mesmo comprimento. Compare cada segmento antes de decidir o que deve ser repetido.",
       "blocks": [
         "move",
         "left",
@@ -127,7 +110,7 @@
       ],
       "dir": 0,
       "limit": 8,
-      "tip": "<b>Fase 7 — Degraus largos:</b> cada degrau tem dois passos de largura e dois de altura. Use uma repetição <i>dentro</i> da outra!",
+      "tip": "<b>Fase 6 — Degraus largos:</b> cada degrau combina mais de um movimento. Experimente colocar uma repetição dentro de outra para representar o padrão sem listar cada passo.",
       "blocks": [
         "move",
         "left",
@@ -153,7 +136,7 @@
       ],
       "dir": 1,
       "limit": 8,
-      "tip": "<b>Fase 8 — Padrões dentro de padrões:</b> Combine os tipos de repetição para chegar ao destino.",
+      "tip": "<b>Fase 7 — Padrões em camadas:</b> o caminho é formado por grupos que se repetem. Combine <b>repetir até</b> e <b>repetir x vezes</b> para organizar os movimentos em níveis.",
       "blocks": [
         "move",
         "left",
@@ -164,22 +147,146 @@
     },
     {
       "grid": [
-        "############",
-        "#S...#######",
-        "####.#######",
-        "####....####",
-        "#######.####",
-        "#######...G#",
-        "############"
+        "###############",
+        "###########..G#",
+        "##########..###",
+        "#######....####",
+        "######..#######",
+        "###....########",
+        "##..###########",
+        "#S.############",
+        "###############"
       ],
       "dir": 0,
-      "limit": 9,
-      "tip": "<b>Fase 9 — Escada desigual:</b> o padrão é maior do que parece. Conte os passos antes de cada curva.",
+      "limit": 8,
+      "tip": "<b>Fase 8 — Escada com patamares:</b> os degraus aparecem em pequenos grupos separados por trechos planos. Encontre a menor sequência que se repete e organize-a em blocos aninhados.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "###############",
+        "#...#...#...###",
+        "#.#.#.#.#.#.###",
+        "#S#...#...#..G#",
+        "###############"
+      ],
+      "dir": 0,
+      "limit": 13,
+      "tip": "<b>Fase 9 — Ameias:</b> avance e mude de direção seguindo o mesmo ciclo de quatro trechos. Use uma repetição para evitar reconstruir o padrão manualmente.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "#######",
+        "#S....#",
+        "#####.#",
+        "#.....#",
+        "#.#####",
+        "#.....#",
+        "#####.#",
+        "#G....#",
+        "#######"
+      ],
+      "dir": 0,
+      "limit": 13,
+      "tip": "<b>Fase 10 — Caminho serpenteante:</b> os corredores alternam o sentido do percurso. Preste atenção ao conjunto de movimentos que leva o panda de uma faixa à seguinte.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "###############",
+        "#######...#####",
+        "#######.#.#####",
+        "#####...#...###",
+        "#####.#####.###",
+        "###...#####...#",
+        "###.#########.#",
+        "#S..#########G#",
+        "###############"
+      ],
+      "dir": 0,
+      "limit": 14,
+      "tip": "<b>Fase 11 — Subida e descida:</b> percorra a montanha observando a relação entre a subida e a descida. O retorno aproveita um padrão conhecido, mas exige ajustar as curvas.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "###################",
+        "################.G#",
+        "##############...##",
+        "############...####",
+        "#######......######",
+        "#####...###########",
+        "###...#############",
+        "#S..###############",
+        "###################"
+      ],
+      "dir": 0,
+      "limit": 10,
+      "tip": "<b>Fase 12 — Escadaria em zigue-zague:</b> siga os trechos que mudam de direção e de comprimento. O desafio é reconhecer a sequência recorrente sem presumir que todos os degraus são iguais.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "#############",
+        "#SWWW...WWWG#",
+        "#############"
+      ],
+      "dir": 0,
+      "limit": 3,
+      "tip": "<b>Fase 13 — Primeira travessia de água:</b> cada bloco <b>W</b> consome uma bolha de fôlego; cada bloco seco recupera uma. Atravesse o primeiro trecho alagado e use o caminho de terra para se preparar para o próximo.",
       "blocks": [
         "move",
         "left",
         "right",
         "repeat"
+      ]
+    },
+    {
+      "grid": [
+        "###############",
+        "#SWWWW..WWWW.G#",
+        "###############"
+      ],
+      "dir": 0,
+      "limit": 8,
+      "tip": "<b>Fase 14 — Recuperação na ilha:</b> a plataforma entre os lagos tem apenas dois blocos secos. Depois da primeira travessia, o fôlego não estará completo. Caminhe pela ilha mais de uma vez para recuperar o suficiente antes de nadar novamente.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor"
       ]
     },
     {
@@ -193,7 +300,7 @@
       ],
       "dir": 0,
       "limit": 5,
-      "tip": "<b>Fase 10 — Aquecimento do <i>se</i>:</b> em vez de contar os passos, deixe o panda decidir. <b>Se</b> houver caminho à esquerda, vire; depois avance.",
+      "tip": "<b>Fase 15 — Olhe para a esquerda:</b> introdução ao bloco <b>se</b>. Faça o panda verificar se existe caminho à esquerda antes de executar a curva.",
       "blocks": [
         "move",
         "left",
@@ -212,7 +319,7 @@
       ],
       "dir": 0,
       "limit": 6,
-      "tip": "<b>Fase 11 — novo bloco: se caminho à…</b> O panda só faz o que está dentro do <b>se</b> quando há caminho naquela direção.",
+      "tip": "<b>Fase 16 — Decida antes de virar:</b> use a condição para executar uma ação somente quando houver caminho na direção indicada. Se a condição for falsa, o panda deve continuar sem executar o corpo do bloco.",
       "blocks": [
         "move",
         "left",
@@ -234,7 +341,7 @@
       ],
       "dir": 0,
       "limit": 5,
-      "tip": "<b>Fase 12 — Espiral:</b> os corredores têm tamanhos diferentes, então contar não ajuda. Quando é que o panda precisa virar?",
+      "tip": "<b>Fase 17 — Espiral:</b> os corredores têm comprimentos diferentes e as curvas aparecem em pontos inesperados. Use uma condição para reconhecer quando é hora de mudar de direção.",
       "blocks": [
         "move",
         "left",
@@ -253,7 +360,7 @@
       ],
       "dir": 0,
       "limit": 5,
-      "tip": "<b>Fase 13 — Aquecimento do <i>se… senão</i>:</b> <b>se</b> houver caminho à frente, avance; <b>senão</b>, vire à direita. Aqui não há becos, só curvas!",
+      "tip": "<b>Fase 18 — Duas possibilidades:</b> conheça o bloco <b>se… senão</b>. Quando a condição for verdadeira, execute um caminho; caso contrário, execute a alternativa.",
       "blocks": [
         "move",
         "left",
@@ -275,7 +382,7 @@
       ],
       "dir": 0,
       "limit": 5,
-      "tip": "<b>Fase 14 — novo bloco:</b> <b>se… senão</b>. O <b>se</b> sozinho faz algo <i>ou nada</i>; já o <b>se… senão</b> escolhe sempre entre <b>duas</b> ações. A regra aqui: <b>se</b> houver caminho à frente, <i>avance</i>; <b>senão</b>, <i>vire à direita</i>. Cuidado com as aberturas dos lados, são becos! Só vire quando bater de frente na parede.",
+      "tip": "<b>Fase 19 — Escolha entre avançar e virar:</b> aplique <b>se… senão</b> em um trajeto com aberturas laterais. Nem toda abertura indica que você deve virar; observe a direção que está à frente.",
       "blocks": [
         "move",
         "left",
@@ -296,7 +403,7 @@
       ],
       "dir": 0,
       "limit": 7,
-      "tip": "<b>Fase 15 — Olhe antes de andar!</b> Nem toda abertura merece uma curva, e nem toda parede está longe.",
+      "tip": "<b>Fase 20 — Observe antes de agir:</b> algumas aberturas são becos. Use a condição para distinguir uma passagem útil de uma abertura que não leva ao destino.",
       "blocks": [
         "move",
         "left",
@@ -319,7 +426,7 @@
       ],
       "dir": 0,
       "limit": 6,
-      "tip": "<b>Fase 16 — Labirinto:</b> quando houver mais de um caminho, qual lado o panda deve escolher primeiro?",
+      "tip": "<b>Fase 21 — Labirinto:</b> há mais de uma abertura em diferentes pontos do mapa. Organize as decisões para que o panda escolha o caminho correto sem depender de uma sequência fixa de curvas.",
       "blocks": [
         "move",
         "left",
@@ -342,11 +449,32 @@
       ],
       "dir": 2,
       "limit": 8,
-      "tip": "<b>Fase 17 — Sumiu um bloco!</b> Não existe mais <b>vire à direita</b>. Como virar para a direita virando só para a esquerda?",
+      "tip": "<b>Fase 22 — Sem virar à direita:</b> o bloco de virar à direita não está disponível. Descubra como completar as curvas usando apenas as instruções restantes.",
       "blocks": [
         "move",
         "left",
         "repeat",
+        "if",
+        "ifelse"
+      ]
+    },
+    {
+      "grid": [
+        "##############",
+        "####.WWWWWWG##",
+        "#S...######.##",
+        "####.WW...WW##",
+        "##############"
+      ],
+      "dir": 0,
+      "limit": 17,
+      "tip": "<b>Fase 23 — Atalho perigoso:</b> existem duas rotas. O atalho superior tem água demais para o fôlego disponível; use as condições para seguir pelo desvio inferior e aproveitar as plataformas secas.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor",
         "if",
         "ifelse"
       ]
@@ -362,7 +490,7 @@
       ],
       "dir": 0,
       "limit": 6,
-      "tip": "<b>Fase 18 — Aquecimento da 🔑:</b> repita <i>até pegar a chave</i>, vire e depois repita <i>até chegar ao cadeado</i>. Dois objetivos, duas repetições.",
+      "tip": "<b>Fase 24 — Chave e cadeado:</b> a bandeira está trancada. Primeiro alcance a chave e, depois, use as repetições para seguir até o cadeado.",
       "blocks": [
         "move",
         "left",
@@ -383,7 +511,7 @@
       ],
       "dir": 0,
       "limit": 12,
-      "tip": "<b>Fase 19 — novo bloco: repita até a 🔑.</b> O caminho para um objetivo pode ser diferente do outro.",
+      "tip": "<b>Fase 25 — Repita até encontrar a chave:</b> o objetivo muda durante a fase. Use <b>repetir até chave</b> para a primeira parte e organize separadamente o caminho até o cadeado.",
       "blocks": [
         "move",
         "left",
@@ -408,7 +536,7 @@
       ],
       "dir": 0,
       "limit": 12,
-      "tip": "<b>Fase 20 — Zigue-zague 🔑🔒:</b> o padrão que leva à chave não é o mesmo que leva ao cadeado.",
+      "tip": "<b>Fase 26 — Zigue-zague com chave:</b> o trajeto até a chave não é igual ao trajeto até o cadeado. Identifique os dois padrões e evite misturá-los na mesma repetição.",
       "blocks": [
         "move",
         "left",
@@ -434,7 +562,7 @@
       ],
       "dir": 0,
       "limit": 15,
-      "tip": "<b>Fase 21 — Cruz:</b> descubra o padrão do contorno. Depois da chave, o cadeado está bem no meio.",
+      "tip": "<b>Fase 27 — Cruz trancada:</b> percorra os braços do mapa para alcançar a chave e, em seguida, encontre a saída. Observe como os trechos se conectam ao redor do centro.",
       "blocks": [
         "move",
         "left",
@@ -458,7 +586,7 @@
       ],
       "dir": 0,
       "limit": 19,
-      "tip": "<b>Fase 22 — Muralha:</b> um padrão longo que se repete. Depois da chave, planeje a volta por baixo.",
+      "tip": "<b>Fase 28 — Muralha:</b> o caminho até a chave e o retorno até o cadeado percorrem lados diferentes da estrutura. Planeje a sequência completa antes de executar.",
       "blocks": [
         "move",
         "left",
@@ -484,7 +612,7 @@
       ],
       "dir": 0,
       "limit": 6,
-      "tip": "<b>Fase 23 — Espiral trancada:</b> poucos blocos para um caminho enorme. Pense em uma regra, não em um trajeto.",
+      "tip": "<b>Fase 29 — Espiral trancada:</b> há poucos blocos disponíveis para um caminho longo. Em vez de descrever cada passo, procure uma regra que se repita ao longo da espiral.",
       "blocks": [
         "move",
         "left",
@@ -511,7 +639,7 @@
       ],
       "dir": 1,
       "limit": 7,
-      "tip": "<b>Fase 24 — 🏆 Desafio final:</b> sem <b>vire à direita</b>, com o caminho trancado e pouquíssimos blocos. Um bom algoritmo não precisa decorar o caminho.",
+      "tip": "<b>Fase 30 — Último desafio de lógica:</b> combine chave, cadeado e condições. O bloco de virar à direita continua indisponível, então planeje como contornar o mapa com as instruções restantes.",
       "blocks": [
         "move",
         "left",
@@ -520,6 +648,101 @@
         "if",
         "ifelse"
       ]
+    },
+    {
+      "grid": [
+        "###############",
+        "#SWWWW..#######",
+        "#######W#######",
+        "#######W#######",
+        "#######W#######",
+        "#######W#######",
+        "#######.#######",
+        "#######KWWWW.L#",
+        "###############"
+      ],
+      "dir": 0,
+      "limit": 14,
+      "tip": "<b>Fase 31 — Ilhas em curva:</b> a chave está depois de várias travessias. Cada trecho de água exige fôlego suficiente; use as pequenas plataformas secas para recuperar as bolhas antes de continuar.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatKey",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "################",
+        "#S.WWWW..WWWWWW#",
+        "#..WWWW..WWWWWW#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWW..WWWW..#",
+        "#WWWWWW..WWWW..#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWWWWWWWWWW#",
+        "#WWWWWWWWWWWW.G#",
+        "#WWWWWWWWWWWW..#",
+        "################"
+      ],
+      "dir": 1,
+      "limit": 15,
+      "tip": "<b>Fase 32 — Arquipélago:</b> atravesse uma região extensa de água conectando as pequenas ilhas. Planeje cada mergulho e observe o padrão de deslocamento que se repete entre as áreas seguras.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeat",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "#######",
+        "##G####",
+        "##S...#",
+        "##.##.#",
+        "##.##.#",
+        "##....#",
+        "#######"
+      ],
+      "dir": 0,
+      "limit": 16,
+      "tip": "<b>Fase 33 — Três níveis de repetição:</b> construa três blocos <b>repetir x vezes</b>, um dentro do outro, e ajuste os três contadores para <b>3</b>. As camadas multiplicam o trabalho: <b>3 × 3 × 3 = 27</b> execuções do movimento interno em cada lado do circuito. Complete as voltas e só depois siga para a bandeira.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeatFor"
+      ]
+    },
+    {
+      "grid": [
+        "#######",
+        "##L####",
+        "##SWWW#",
+        "##.##.#",
+        "##.##.#",
+        "##...K#",
+        "#######"
+      ],
+      "dir": 0,
+      "limit": 16,
+      "tip": "<b>Fase 34 — Circuito submerso:</b> use novamente três blocos <b>repetir x vezes</b> aninhados, todos com o contador em <b>3</b>. A chave está no circuito e o cadeado fica na saída. A faixa de água consome fôlego em cada passagem; organize as voltas para aproveitar os trechos secos e terminar o percurso em segurança.",
+      "blocks": [
+        "move",
+        "left",
+        "right",
+        "repeatFor"
+      ]
     }
   ]
 }
+    
