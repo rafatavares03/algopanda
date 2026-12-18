@@ -2,19 +2,6 @@
   "levels": [
     {
       "grid": [
-        "###############",
-        "#S..WWW.WW...G#",
-        "###############"
-      ],
-      "dir": 0,
-      "limit": 50,
-      "tip": "<b>Fase 1:</b> arraste o olhar até a bandeira 🚩. Toque no bloco <b>avançar</b> para adicioná-lo ao seu algoritmo e leve o panda até lá!",
-      "blocks": [
-        "move"
-      ]
-    },
-    {
-      "grid": [
         "######",
         "#S..G#",
         "######"
@@ -22,9 +9,7 @@
       "dir": 0,
       "limit": 5,
       "tip": "<b>Fase 1:</b> arraste o olhar até a bandeira 🚩. Toque no bloco <b>avançar</b> para adicioná-lo ao seu algoritmo e leve o panda até lá!",
-      "blocks": [
-        "move"
-      ]
+      "blocks": ["move"]
     },
     {
       "grid": [
@@ -37,10 +22,7 @@
       "dir": 0,
       "limit": 7,
       "tip": "<b>Fase 2 — novo bloco:</b> <b>vire à esquerda ↺</b>. Virar não move o panda, só muda a direção da setinha laranja.",
-      "blocks": [
-        "move",
-        "left"
-      ]
+      "blocks": ["move", "left"]
     },
     {
       "grid": [
@@ -53,10 +35,7 @@
       "dir": 0,
       "limit": 7,
       "tip": "<b>Fase 3 — novo bloco:</b> <b>vire à direita ↻</b>.",
-      "blocks": [
-        "move",
-        "right"
-      ]
+      "blocks": ["move", "right"]
     },
     {
       "grid": [
@@ -69,11 +48,7 @@
       "dir": 0,
       "limit": 9,
       "tip": "<b>Fase 4:</b> combine avançar, esquerda e direita para vencer o zigue-zague!",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ]
+      "blocks": ["move", "left", "right"]
     },
     {
       "grid": [
@@ -88,11 +63,7 @@
       "dir": 1,
       "limit": 10,
       "tip": "<b>Fase 5 — o anel:</b> dá para chegar à bandeira por <b>dois lados</b> — um curto e um longo. Ache a rota mais curta e gaste menos blocos. Por qual caminho você vai? 🔀",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ]
+      "blocks": ["move", "left", "right"]
     },
     {
       "grid": [
@@ -104,11 +75,7 @@
       "dir": 0,
       "limit": 14,
       "tip": "<b>Fase 6 — 🔥 CUIDADO!</b> Há fogo no caminho. Desvie para não se queimar!",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ]
+      "blocks": ["move", "left", "right"]
     },
     {
       "grid": [
@@ -123,11 +90,248 @@
       "dir": 1,
       "limit": 18,
       "tip": "<b>Fase 7:</b> chegue na bandeira em segurança.",
-      "blocks": [
-        "move",
-        "left",
-        "right"
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "########",
+        "#S..B.G#",
+        "########"
+      ],
+      "dir": 0,
+      "limit": 5,
+      "tip": "<b>Fase 8 — novo bloco: pular ⤴.</b> Há um buraco 🕳️ no caminho, e o panda cai se andar para dentro dele. O bloco <b>pular</b> leva o panda por cima do buraco, até a casa seguinte a ele.",
+      "blocks": ["move", "jump"],
+      "required": ["jump"]
+    },
+    {
+      "grid": [
+        "#########",
+        "#S.B.####",
+        "####.####",
+        "####B####",
+        "####.G###",
+        "#########"
+      ],
+      "dir": 0,
+      "limit": 9,
+      "tip": "<b>Fase 9 — Dois buracos:</b> o pulo só vai em linha reta, então vire antes de pular. Cada pulo precisa sair da casa que vem logo antes do buraco.",
+      "blocks": ["move", "left", "right", "jump"],
+      "required": ["jump"]
+    },
+    {
+      "grid": [
+        "#########",
+        "#S.B.B..#",
+        "#######.#",
+        "#######B#",
+        "###G.B..#",
+        "#########"
+      ],
+      "dir": 0,
+      "limit": 11,
+      "tip": "<b>Fase 10 — Ponte quebrada:</b> o começo do algoritmo já está pronto (🔒). Continue o caminho: são três buracos e duas curvas.",
+      "blocks": ["move", "left", "right", "jump"],
+      "prefill": [
+        { "t": "move", "locked": true },
+        { "t": "jump", "locked": true }
       ]
+    },
+    {
+      "grid": [
+        "########",
+        "#####.G#",
+        "####..##",
+        "###..###",
+        "##..####",
+        "#S.#####",
+        "########"
+      ],
+      "dir": 0,
+      "limit": 20,
+      "tip": "<b>Fase 11 — Escada 📈:</b> suba os degraus! Alterne entre <b>avançar</b> e as curvas. Dá trabalho, mas você já tem tudo o que precisa.",
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "##########",
+        "#S..######",
+        "###.######",
+        "###....###",
+        "######.###",
+        "######..G#",
+        "##########"
+      ],
+      "dir": 0,
+      "limit": 18,
+      "tip": "<b>Fase 12 — Escada desigual:</b> cada trecho tem um tamanho diferente. Conte os passos antes de cada curva.",
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "###############",
+        "#S..WWW.WW...G#",
+        "###############"
+      ],
+      "dir": 0,
+      "limit": 14,
+      "tip": "<b>Fase 13 — Água! 🌊</b> O panda tem 5 bolhas de fôlego 🫧. Cada bloco de água gasta uma bolha, e cada passo em terra firme recupera uma. Se o fôlego acabar, ele se afoga: use as partes secas para respirar.",
+      "blocks": ["move"]
+    },
+    {
+      "grid": [
+        "##############",
+        "#S..WWW#######",
+        "######W#######",
+        "######...WWWG#",
+        "##############"
+      ],
+      "dir": 0,
+      "limit": 17,
+      "tip": "<b>Fase 14 — Rio sinuoso:</b> a água continua depois da curva. Observe onde termina cada trecho alagado e quantas bolhas sobram antes de cada um.",
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "###############",
+        "#SWWWW..WWWW.G#",
+        "###############"
+      ],
+      "dir": 0,
+      "limit": 14,
+      "tip": "<b>Fase 15 — Ilha pequena:</b> a ilha entre os lagos tem só 2 blocos secos, e o panda chega nela sem fôlego. A travessia até a ilha já está pronta (🔒). Como encher as bolhas sem sair da terra? Dica: dá para andar de lá pra cá.",
+      "blocks": ["move", "left", "right"],
+      "prefill": [
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true }
+      ]
+    },
+    {
+      "grid": [
+        "############",
+        "#S.WWWWWW.G#",
+        "############"
+      ],
+      "dir": 0,
+      "limit": 7,
+      "tip": "<b>Fase 16 — Pular sobre a água:</b> o pulo só gasta a bolha da casa onde o panda pousa, não a da casa que ele sobrevoa. Esse lago é longo demais para atravessar a nado.",
+      "blocks": ["move", "jump"],
+      "required": ["jump"]
+    },
+    {
+      "grid": [
+        "#########",
+        "#S..F..G#",
+        "#########"
+      ],
+      "dir": 0,
+      "limit": 12,
+      "tip": "<b>Fase 17 — Vento 🌬️:</b> o fogo fecha o único caminho. O panda sabe apagar chamas girando: fique de frente para o fogo e vire <b>quatro vezes seguidas</b> para o mesmo lado.",
+      "blocks": ["move", "left"]
+    },
+    {
+      "grid": [
+        "########",
+        "#S.F.###",
+        "####.###",
+        "####F###",
+        "####..G#",
+        "########"
+      ],
+      "dir": 0,
+      "limit": 10,
+      "tip": "<b>Fase 18 — Pular o fogo:</b> pular por cima de uma chama também a apaga, e o panda pousa em segurança do outro lado. Desta vez, use o pulo.",
+      "blocks": ["move", "left", "right", "jump"],
+      "required": ["jump"]
+    },
+    {
+      "grid": [
+        "###########",
+        "#S.F...F.G#",
+        "#....F...F#",
+        "###########"
+      ],
+      "dir": 0,
+      "limit": 23,
+      "tip": "<b>Fase 19 — Pula-fogo 🔥:</b> as chamas ficam em lados alternados. Troque de corredor para desviar de todas.",
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "#########",
+        "#S.....L#",
+        "####K####",
+        "#########"
+      ],
+      "dir": 0,
+      "limit": 14,
+      "tip": "<b>Fase 20 — o cadeado 🔐:</b> a bandeira está trancada atrás de um cadeado, pegue a chave para conseguir desbloquear o cadeado.",
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "#########",
+        "#K.S....#",
+        "#######.#",
+        "#L......#",
+        "#########"
+      ],
+      "dir": 2,
+      "limit": 23,
+      "tip": "<b>Fase 21 — Chave 🔑 e cadeado 🔐:</b> o panda começa virado para o lado da chave. Pegue-a primeiro e depois dê meia-volta até o cadeado!",
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "###########",
+        "#K.B.S....#",
+        "#########.#",
+        "#L........#",
+        "###########"
+      ],
+      "dir": 2,
+      "limit": 26,
+      "tip": "<b>Fase 22 — A chave atrás do buraco:</b> a chave fica do outro lado de um buraco, e a volta também passa por ele. Pegue a chave e só então siga até o cadeado.",
+      "blocks": ["move", "left", "right", "jump"],
+      "required": ["jump"]
+    },
+    {
+      "grid": [
+        "################",
+        "#S.WWWW.KWWWW.L#",
+        "################"
+      ],
+      "dir": 0,
+      "limit": 14,
+      "tip": "<b>Fase 23 — A chave na ilha:</b> o panda já atravessou o primeiro lago (🔒) e está na ilha com a chave. Mas o fôlego não dá para o próximo lago: recupere as bolhas e siga até o cadeado.",
+      "blocks": ["move", "left", "right"],
+      "prefill": [
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true }
+      ]
+    },
+    {
+      "grid": [
+        "##########",
+        "#K.F.S...#",
+        "########.#",
+        "#L...F...#",
+        "##########"
+      ],
+      "dir": 2,
+      "limit": 24,
+      "tip": "<b>Fase 24 — A chave no fogo:</b> há fogo no caminho até a chave e outro no caminho de volta. Pule o primeiro e lembre-se: fogo apagado fica apagado.",
+      "blocks": ["move", "left", "right", "jump"],
+      "required": ["jump"]
     },
     {
       "grid": [
@@ -143,28 +347,24 @@
       ],
       "dir": 0,
       "limit": 22,
-      "tip": "<b>Fase 8 — ⭐ DESAFIO!</b> Este labirinto tem <b>caminhos falsos</b> que não levam a lugar nenhum. Planeje a rota completa até a bandeira <i>antes</i> de montar o algoritmo — entrar num beco sem saída gasta blocos demais!",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ]
+      "tip": "<b>Fase 25 — ⭐ DESAFIO!</b> Este labirinto tem <b>caminhos falsos</b> que não levam a lugar nenhum. Planeje a rota completa até a bandeira <i>antes</i> de montar o algoritmo — entrar num beco sem saída gasta blocos demais!",
+      "blocks": ["move", "left", "right"]
     },
     {
       "grid": [
         "#########",
-        "#S.....L#",
-        "####K####",
+        "#S......#",
+        "#######.#",
+        "#...G##.#",
+        "#.#####.#",
+        "#.#####.#",
+        "#.......#",
         "#########"
       ],
       "dir": 0,
-      "limit": 14,
-      "tip": "<b>Fase 9 — o cadeado 🔐:</b> A bandeira está trancada atrás de um cadeado, pegue a chave para conseguir desbloquear o cadeado.",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ]
+      "limit": 30,
+      "tip": "<b>Fase 26 — Espiral 🌀:</b> corredores longos e várias curvas. Planeje a rota inteira antes de montar o algoritmo.",
+      "blocks": ["move", "left", "right"]
     },
     {
       "grid": [
@@ -180,103 +380,49 @@
       ],
       "dir": 2,
       "limit": 32,
-      "tip": "<b>Fase 10 — Labirinto ✌!</b> O panda está de volta ao labirinto, dessa vez precisará percorrer o caminho inverso. Não se esqueça de buscar a <b>chave</b> para pode sair!",
-      "blocks": [
-        "move",
-        "left",
-        "right"
+      "tip": "<b>Fase 27 — Labirinto ✌!</b> O panda está de volta ao labirinto, dessa vez precisará percorrer o caminho inverso. Não se esqueça de buscar a <b>chave</b> para poder sair!",
+      "blocks": ["move", "left", "right"]
+    },
+    {
+      "grid": [
+        "##############",
+        "#S.WWW.B.F.K.#",
+        "############.#",
+        "#L...WWWW....#",
+        "##############"
+      ],
+      "dir": 0,
+      "limit": 21,
+      "tip": "<b>Fase 28 — Travessia completa:</b> água, buraco, fogo e chave no mesmo mapa. A primeira parte (🔒) já está pronta. Pegue a chave e volte pelo lago de baixo até o cadeado.",
+      "blocks": ["move", "left", "right", "jump"],
+      "required": ["jump"],
+      "prefill": [
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true }
       ]
     },
     {
       "grid": [
-        "########",
-        "#####.G#",
-        "####..##",
-        "###..###",
-        "##..####",
-        "#S.#####",
-        "########"
+        "#############",
+        "#S..F.......#",
+        "###########.#",
+        "#K..WWWWWW..#",
+        "#.###########",
+        "#....B.....L#",
+        "#############"
       ],
       "dir": 0,
-      "tip": "<b>Fase 11 — Escada 📈:</b> suba os degraus! Alterne entre <b>avançar</b> e as curvas. Dá trabalho, mas você já tem tudo o que precisa.",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ],
-      "limit": 20
-    },
-    {
-      "grid": [
-        "##########",
-        "#S..######",
-        "###.######",
-        "###....###",
-        "######.###",
-        "######..G#",
-        "##########"
-      ],
-      "dir": 0,
-      "tip": "<b>Fase 12 — Escada desigual:</b> cada trecho tem um tamanho diferente. Conte os passos antes de cada curva.",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ],
-      "limit": 18
-    },
-    {
-      "grid": [
-        "#########",
-        "#S......#",
-        "#######.#",
-        "#...G##.#",
-        "#.#####.#",
-        "#.#####.#",
-        "#.......#",
-        "#########"
-      ],
-      "dir": 0,
-      "tip": "<b>Fase 13 — Espiral 🌀:</b> corredores longos e várias curvas. Planeje a rota inteira antes de montar o algoritmo.",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ],
-      "limit": 30
-    },
-    {
-      "grid": [
-        "#########",
-        "#K.S....#",
-        "#######.#",
-        "#L......#",
-        "#########"
-      ],
-      "dir": 2,
-      "tip": "<b>Fase 14 — Chave 🔑 e cadeado 🔐:</b> o panda começa virado para o lado da chave. Pegue-a primeiro e depois dê meia-volta até o cadeado!",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ],
-      "limit": 23
-    },
-    {
-      "grid": [
-        "###########",
-        "#S.F...F.G#",
-        "#....F...F#",
-        "###########"
-      ],
-      "dir": 0,
-      "tip": "<b>Fase 15 — Pula-fogo 🔥:</b> as chamas ficam em lados alternados. Troque de corredor para desviar de todas.",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ],
-      "limit": 23
+      "limit": 33,
+      "tip": "<b>Fase 29 — Serpentina ⭐:</b> um corredor para cada obstáculo: fogo, um lago largo demais para nadar e um buraco. A chave fica no meio do caminho, e o começo já está pronto (🔒).",
+      "blocks": ["move", "left", "right", "jump"],
+      "required": ["jump"],
+      "prefill": [
+        { "t": "move", "locked": true },
+        { "t": "move", "locked": true }
+      ]
     },
     {
       "grid": [
@@ -290,13 +436,9 @@
         "#########"
       ],
       "dir": 0,
-      "tip": "<b>Fase 16 — ⭐ Labirinto com chave:</b> a chave está no fundo de um beco longo. Busque-a e volte para abrir o cadeado. Prepare-se: vai ser comprido! 😅",
-      "blocks": [
-        "move",
-        "left",
-        "right"
-      ],
-      "limit": 47
+      "limit": 47,
+      "tip": "<b>Fase 30 — ⭐ Labirinto com chave:</b> a chave está no fundo de um beco longo. Busque-a e volte para abrir o cadeado. Prepare-se: vai ser comprido! 😅",
+      "blocks": ["move", "left", "right"]
     }
   ]
 }
