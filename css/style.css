@@ -505,3 +505,26 @@ body{ padding-bottom:60px; }
 
 .pblk.locked{outline:2px dashed #b08a3e;background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(176,138,62,.08) 8px 16px)}
 .pblk.locked > .hd::after{content:" 🔒";font-size:1em;opacity:.7}
+
+
+#jumpEnergy {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .8rem;
+    font-weight: 700;
+    color: #8c6b20;
+    margin-bottom: 8px;
+}
+
+#jumpEnergy i {
+    width: 22px;
+    height: 10px;
+    border-radius: 5px;
+    background: #f5e7bd;
+    display: block;
+}
+
+#jumpEnergy i.on {
+    background: linear-gradient(180deg, #f9d65c, #e5a91b);
+}

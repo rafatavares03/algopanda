@@ -154,6 +154,9 @@ let goalLocked, key, hasKey = false;
 const MAX_BREATH = 5;
 let breath = MAX_BREATH;
 
+const MAX_JUMP = 2;
+let jumpCharge = MAX_JUMP;
+
 /* =====================================================================
    HELPERS — árvore de blocos
    ===================================================================== */
@@ -974,6 +977,9 @@ function resetPanda(){
   hasKey = false;
   breath = MAX_BREATH;
   renderBreath();
+  jumpCharge = MAX_JUMP;
+
+  renderJumpEnergy();
   updateGoal();
 }
 function updateGoal(){
@@ -993,6 +999,27 @@ async function fallInHole(){
   p.classList.add("fall");
   await del(600);
   throw FELL;
+}
+
+function renderJumpEnergy() {
+    let el = document.getElementById("jumpEnergy");
+
+    if (!el) {
+        el = document.createElement("div");
+        el.id = "jumpEnergy";
+        $("#board").before(el);
+    }
+
+    const hasJump = LEVELS[levelIndex].blocks.includes("jump");
+
+    el.style.display = hasJump ? "flex" : "none";
+
+    if (!hasJump) return;
+
+    el.innerHTML = "<span>Pulo</span>" +
+        Array.from({ length: MAX_JUMP }, (_, i) =>
+            `<i class="${i < jumpCharge ? "on" : ""}"></i>`
+        ).join("");
 }
 
 function renderBreath(){
@@ -1127,8 +1154,6 @@ async function runBlock(b){
       await flash(b.id, 120);
       const n = ahead(panda.d);
 
-       
-
       if (cellAt(n) === "B"){
         panda.x = n.x; panda.y = n.y; setPandaView();
         await del(330);
@@ -1139,11 +1164,18 @@ async function runBlock(b){
         $("#panda").classList.add("bump");
         await del(320);
         throw WALL;
-      }
+      } 
 
       panda.x = n.x; panda.y = n.y;
       setPandaView();
+  
       updateBreath();
+
+      if ((cellAt(panda) === "." || cellAt(panda) === "W") && jumpCharge < MAX_JUMP){
+        jumpCharge = MAX_JUMP;
+        renderJumpEnergy();
+      }
+
       if (grid[panda.y][panda.x] === "F") throw BURNT;
       await del(330);
 
@@ -1241,28 +1273,59 @@ async function runBlock(b){
 
     case "jump": {
       tick();
+      spinDir = null;
+      spinCount = 0;
+
+      if (jumpCharge <= 0) {
+        showModal(
+          "🦘",
+          "Pulo indisponível!",
+          "O panda precisa andar em chão firme para recuperar a energia do pulo.",
+          "Ok",
+          hideModal
+        );
+        throw TIRED;
+      }
+
       await flash(b.id, 120);
-      const mid = ahead(panda.d), end = ahead(panda.d, 2);
-      if (cellAt(mid) === "#" || cellAt(end) === "#"){
-        $("#panda").classList.add("bump");
-        await del(320);
-        throw WALL;
+
+      const mid = ahead(panda.d);
+      const end = ahead(panda.d, 2);
+
+      if (cellAt(mid) === "#" || cellAt(end) === "#") {
+          $("#panda").classList.add("bump");
+          await del(320);
+          throw WALL;
       }
-      
-      if (cellAt(mid) === "F") {
-        const row = grid[mid.y].split("");
-        row[mid.x] = ".";
-        grid[mid.y] = row.join("");
-        const cells = $("#board").children;
-        cells[mid.y * cols + mid.x].classList.remove("fire");
-        cells[mid.y * cols + mid.x].textContent = "";
+
+      const atravessouAgua = cellAt(mid) === "W";
+      const destinoAgua = cellAt(end) === "W";
+
+      jumpCharge--;
+      renderJumpEnergy();
+
+      panda.x = end.x;
+      panda.y = end.y;
+      setPandaView();
+
+      if (destinoAgua) {
+          breath--;
+      } else if (atravessouAgua) {
+          breath -= 1;
+      } else {
+          breath = Math.min(MAX_BREATH, breath + 1);
       }
-      panda.x = end.x; panda.y = end.y; setPandaView();
-      updateBreath();
+
+      $("#panda").classList.toggle("swim", destinoAgua);
+      renderBreath();
+
       await del(330);
-      if (breath <= 0) await drown();
+
+      // if (breath <= 0) await drown();
+      if (breath <= 0 && cellAt(panda) === "W") await drown();
       if (cellAt(end) === "B") await fallInHole();
       if (cellAt(end) === "F") throw BURNT;
+
       arrive();
       break;
     }

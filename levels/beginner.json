@@ -329,7 +329,7 @@
       ],
       "dir": 2,
       "limit": 24,
-      "tip": "<b>Fase 24 — A chave no fogo:</b> há fogo no caminho até a chave e outro no caminho de volta. Pule o primeiro e lembre-se: fogo apagado fica apagado.",
+      "tip": "<b>Fase 24 — A chave no fogo:</b> há fogo no caminho até a chave e outro no caminho de volta. Pule a chama para evitar de se queimar!",
       "blocks": ["move", "left", "right", "jump"],
       "required": ["jump"]
     },
